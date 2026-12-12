@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipSync-Live — AI Study Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="glow glow-mint"></span>
+    <span class="glow glow-coral"></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Frosted Navbar -->
+    <header class="glass-card navbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1 class="brand-title">ClipSync-Live</h1>
+          <span class="brand-subtitle">Synced Notes · Multilingual Q&amp;A · Auto-Quiz</span>
+        </div>
+      </div>
+
+      <form id="analyze-form" class="nav-controls" novalidate>
+        <div class="input-group url-group">
+          <label for="url-input" class="sr-only">YouTube URL</label>
+          <input
+            id="url-input"
+            name="url"
+            type="url"
+            placeholder="Paste YouTube URL (watch?v=, youtu.be/, or /shorts/)"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="input-group lang-group">
+          <label for="language-select" class="sr-only">Output Language</label>
+          <select id="language-select" name="language" aria-label="Output Language">
+            <option value="English" selected>English</option>
+            <option value="Romanized Telugu">Romanized Telugu</option>
+            <option value="Bilingual (English + Romanized Telugu)">Bilingual (English + Romanized Telugu)</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Hinglish">Hinglish</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Kannada">Kannada</option>
+            <option value="Malayalam">Malayalam</option>
+          </select>
+        </div>
+
+        <button id="analyze-btn" type="submit" class="btn btn-primary">
+          <span class="btn-label">Analyze Video</span>
+        </button>
+      </form>
+    </header>
+
+    <!-- Two-Column Main Workspace -->
+    <main class="workspace">
+      <!-- Left Panel (45%): Player + Status + Usage Hint -->
+      <section class="panel left-panel" aria-label="Video Player Panel">
+        <div class="glass-card player-card">
+          <div class="player-frame-wrap">
+            <div id="player" class="player-slot"></div>
+            <div id="player-placeholder" class="player-placeholder">
+              <div class="placeholder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="4"></rect>
+                  <polygon points="10 9 16 12 10 15 10 9"></polygon>
+                </svg>
+              </div>
+              <p class="placeholder-title">No Video Loaded Yet</p>
+              <p class="placeholder-desc">Paste a YouTube link above and click <strong>Analyze Video</strong> to sync the player with live AI study notes.</p>
+            </div>
+          </div>
+
+          <div class="video-status-bar" id="video-status-bar">
+            <div class="status-pill" id="status-pill">
+              <span class="status-dot" id="status-dot"></span>
+              <span id="status-text">Ready — waiting for YouTube URL</span>
+            </div>
+            <div class="status-meta" id="status-meta">
+              <span class="meta-chip" id="meta-lang">English</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card hint-card">
+          <div class="hint-header">
+            <span class="hint-badge">Quick Guide</span>
+          </div>
+          <ul class="hint-list">
+            <li>Paste any YouTube video, short, or share link and choose your preferred study language.</li>
+            <li>Click any coral <span class="timestamp-badge timestamp-demo">[MM:SS]</span> badge in Notes, Chat, or Quiz to jump straight to that moment.</li>
+            <li>Ask follow-up doubts in <strong>Chat with Video</strong> in any language or test retention in <strong>Auto-Quiz</strong>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Right Panel (55%): Tabs + Download + Scrollable Panes -->
+      <section class="glass-card panel right-panel" aria-label="Study Workspace Panel">
+        <div class="panel-header">
+          <div class="tab-bar" role="tablist" aria-label="Study Modes">
+            <button
+              type="button"
+              role="tab"
+              id="tab-btn-notes"
+              class="tab-btn active"
+              data-tab="notes"
+              aria-selected="true"
+              aria-controls="tab-notes"
+            >
+              Live Notes
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-btn-chat"
+              class="tab-btn"
+              data-tab="chat"
+              aria-selected="false"
+              aria-controls="tab-chat"
+            >
+              Chat with Video
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-btn-quiz"
+              class="tab-btn"
+              data-tab="quiz"
+              aria-selected="false"
+              aria-controls="tab-quiz"
+            >
+              Auto-Quiz
+            </button>
+          </div>
+
+          <button id="download-md-btn" type="button" class="btn btn-secondary" disabled title="Analyze a video first to download Markdown notes">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download .md</span>
+          </button>
+        </div>
+
+        <div class="tab-panels">
+          <!-- Tab 1: Live Notes -->
+          <div id="tab-notes" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-notes">
+            <div id="notes-scroll" class="pane-scroll">
+              <div id="notes-empty" class="empty-state">
+                <p class="empty-title">Structured Notes Stream Here</p>
+                <p class="empty-desc">
+                  Timestamps, topic breakdowns, key takeaways, formulas, and code snippets will appear in real time as the video is analyzed.
+                </p>
+              </div>
+              <article id="notes-output" class="markdown-body hidden" aria-live="polite"></article>
+            </div>
+          </div>
+
+          <!-- Tab 2: Chat with Video -->
+          <div id="tab-chat" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-chat" hidden>
+            <div id="chat-messages" class="pane-scroll chat-messages" aria-live="polite">
+              <div id="chat-empty" class="empty-state">
+                <p class="empty-title">Ask Anything About This Video</p>
+                <p class="empty-desc">
+                  Ask in English, Romanized Telugu, Hindi, Hinglish, Tamil, Kannada, or Malayalam—answers cite clickable <span class="timestamp-badge timestamp-demo">[MM:SS]</span> moments from the transcript.
+                </p>
+              </div>
+            </div>
+
+            <form id="chat-form" class="chat-composer">
+              <label for="chat-input" class="sr-only">Ask a question about the video</label>
+              <input
+                id="chat-input"
+                type="text"
+                placeholder="Ask a follow-up question in any language..."
+                autocomplete="off"
+                disabled
+              />
+              <button id="chat-send-btn" type="submit" class="btn btn-primary" disabled>
+                Send
+              </button>
+            </form>
+          </div>
+
+          <!-- Tab 3: Auto-Quiz -->
+          <div id="tab-quiz" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-quiz" hidden>
+            <div class="quiz-toolbar">
+              <div id="quiz-score" class="quiz-score">5-Question Revision Check</div>
+              <button id="generate-quiz-btn" type="button" class="btn btn-primary" disabled>
+                Generate Quiz
+              </button>
+            </div>
+
+            <div id="quiz-scroll" class="pane-scroll">
+              <div id="quiz-empty" class="empty-state">
+                <p class="empty-title">Ready for a Quick Knowledge Check?</p>
+                <p class="empty-desc">
+                  Once a video is analyzed, click <strong>Generate Quiz</strong> for 5 multiple-choice questions with instant explanations in your selected language.
+                </p>
+              </div>
+              <div id="quiz-container" class="quiz-container hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
