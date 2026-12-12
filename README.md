@@ -95,4 +95,4 @@ clipsync-live/
 
 6. **Open in browser**
 
-   Visit [http://127.0.0.1:8080](http://127.0.0.1:8080), paste a YouTube URL (`watch?v=`, `youtu.be/`, or `/shorts/`), choose your language, and click **Analyze Video**.
+   Visit '[http://127.0.0.1:8080](http://127.0.0.1:8080)', paste a YouTube URL (`watch?v=`, `youtu.be/`, or `/shorts/`), choose your language, and click **Analyze Video**.
